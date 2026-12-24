@@ -1,13 +1,13 @@
 (
  (module_declaration
-   name: (identifier) @local.definition.function)
+   name: (identifier) @local.definition)
  )
 
 (
- (assignment left: (identifier) @local.definition.var)
+ (assignment left: (identifier) @local.definition)
  )
 
-(((parameter) (identifier)) @local.definition.var)
+((parameter) @local.definition)
 
 ;; reference
 (identifier) @local.reference

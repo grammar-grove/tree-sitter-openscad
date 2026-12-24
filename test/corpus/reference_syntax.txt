@@ -1,0 +1,261 @@
+===
+Assert and echo without a trailing expression
+===
+ok = assert(width > 0);
+said = echo("w", width) width;
+bare = echo();
+assert(message = "named only");
+assert(ok,);
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (assert_expression
+      (arguments
+        (binary_expression
+          (identifier)
+          (decimal)))))
+  (assignment
+    (identifier)
+    (echo_expression
+      (arguments
+        (string)
+        (identifier))
+      (identifier)))
+  (assignment
+    (identifier)
+    (echo_expression
+      (arguments)))
+  (assert_statement
+    (arguments
+      (assignment
+        (identifier)
+        (string))))
+  (assert_statement
+    (arguments
+      (identifier))))
+
+===
+Let in a list comprehension
+===
+v = [for (i = [0:2]) let(j = i * i) if (j > 0) j];
+w = [let(n = 3) for (i = [0:n]) i];
+z = [each each for (p = [1, [2]]) p];
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (list
+      (list_comprehension
+        (for_clause
+          (parenthesized_assignments
+            (assignment
+              (identifier)
+              (range
+                (decimal)
+                (decimal))))
+          (list_comprehension
+            (let_clause
+              (parenthesized_assignments
+                (assignment
+                  (identifier)
+                  (binary_expression
+                    (identifier)
+                    (identifier))))
+              (list_comprehension
+                (if_clause
+                  (parenthesized_expression
+                    (binary_expression
+                      (identifier)
+                      (decimal)))
+                  (identifier)))))))))
+  (assignment
+    (identifier)
+    (list
+      (list_comprehension
+        (let_clause
+          (parenthesized_assignments
+            (assignment
+              (identifier)
+              (decimal)))
+          (list_comprehension
+            (for_clause
+              (parenthesized_assignments
+                (assignment
+                  (identifier)
+                  (range
+                    (decimal)
+                    (identifier))))
+              (identifier)))))))
+  (assignment
+    (identifier)
+    (list
+      (each
+        (each
+          (list_comprehension
+            (for_clause
+              (parenthesized_assignments
+                (assignment
+                  (identifier)
+                  (list
+                    (decimal)
+                    (list
+                      (decimal)))))
+              (identifier))))))))
+
+===
+Trailing commas and positional arguments in let
+===
+a = let(x = 1, y = 2,) x + y;
+let(7, 8,);
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (let_expression
+      (parenthesized_assignments
+        (assignment
+          (identifier)
+          (decimal))
+        (assignment
+          (identifier)
+          (decimal)))
+      (binary_expression
+        (identifier)
+        (identifier))))
+  (let_block
+    (parenthesized_assignments
+      (decimal)
+      (decimal))))
+
+===
+Bitwise operators and hex numbers
+===
+m = 0x1F & ~mask | 1 << 4 >> 2;
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (binary_expression
+        (decimal)
+        (unary_expression
+          (identifier)))
+      (binary_expression
+        (binary_expression
+          (decimal)
+          (decimal))
+        (decimal)))))
+
+===
+Unary minus and exponent precedence
+===
+p = -a * b + !c;
+q = a ^ b ^ -c;
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (binary_expression
+        (unary_expression
+          (identifier))
+        (identifier))
+      (unary_expression
+        (identifier))))
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (binary_expression
+        (identifier)
+        (unary_expression
+          (identifier))))))
+
+===
+Float forms
+===
+a = 3.;
+b = 4.E+2;
+c = .5e3;
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (float))
+  (assignment
+    (identifier)
+    (float))
+  (assignment
+    (identifier)
+    (float)))
+
+===
+Unicode identifiers and no-break space
+===
+länge = 1;
+diámetro = länge;
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (decimal))
+  (assignment
+    (identifier)
+    (identifier)))
+
+===
+Member access with a special variable
+===
+r = settings.$fn;
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (dot_index_expression
+      (identifier)
+      (special_variable
+        (identifier)))))
+
+===
+Escaped backslash at the end of a string
+===
+a = "dir\\";
+b = "q\"uote";
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (string))
+  (assignment
+    (identifier)
+    (string)))
+
+===
+Comments ending in stars and backslashes
+===
+/** banner **/
+// ends with a backslash \
+c = 1; /***/
+d = 2;
+---
+
+(source_file
+  (comment)
+  (comment)
+  (assignment
+    (identifier)
+    (decimal))
+  (comment)
+  (assignment
+    (identifier)
+    (decimal)))

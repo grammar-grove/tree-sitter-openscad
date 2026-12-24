@@ -248,9 +248,10 @@ for (y = [3:5])
     (identifier)
     (decimal))
   (assert_statement
-    (binary_expression
-      (identifier)
-      (decimal))
+    (arguments
+      (binary_expression
+        (identifier)
+        (decimal)))
     (transform_chain
       (module_call
         (identifier)
@@ -263,11 +264,13 @@ for (y = [3:5])
           (decimal)
           (decimal))))
     (assert_statement
-      (assert_expression
-        (binary_expression
-          (identifier)
-          (identifier)))
-      (string)
+      (arguments
+        (assert_expression
+          (arguments)
+          (binary_expression
+            (identifier)
+            (identifier)))
+        (string))
       (transform_chain
         (module_call
           (identifier)

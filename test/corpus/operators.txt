@@ -107,8 +107,7 @@ echo(true && 4 == 4);
     (parameters_declaration
       (parameter
         (identifier)))
-    (function_call
-      (identifier)
+    (echo_expression
       (arguments
         (function_call
           (identifier)
@@ -346,10 +345,11 @@ echo(assert(true) assert(false) true);
   (assignment
     (identifier)
     (assert_expression
-      (boolean)
-      (boolean)
-      (string)
-      (string)
+      (arguments
+        (boolean)
+        (boolean)
+        (string)
+        (string))
       (decimal)))
   (assignment
     (identifier)
@@ -358,14 +358,17 @@ echo(assert(true) assert(false) true);
         (parameter
           (identifier)))
       (assert_expression
-        (identifier)
+        (arguments
+          (identifier))
         (identifier))))
   (transform_chain
     (module_call
       (identifier)
       (arguments
         (assert_expression
-          (boolean)
+          (arguments
+            (boolean))
           (assert_expression
-            (boolean)
+            (arguments
+              (boolean))
             (boolean)))))))

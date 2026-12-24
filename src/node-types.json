@@ -16,6 +16,10 @@
         "named": true
       },
       {
+        "type": "echo_expression",
+        "named": true
+      },
+      {
         "type": "function_call",
         "named": true
       },
@@ -123,46 +127,15 @@
   {
     "type": "assert_expression",
     "named": true,
-    "fields": {
-      "condition": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      },
-      "message": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      },
-      "trailing_args": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": ",",
-            "named": false
-          },
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "arguments",
+          "named": true
+        },
         {
           "type": "expression",
           "named": true
@@ -173,46 +146,15 @@
   {
     "type": "assert_statement",
     "named": true,
-    "fields": {
-      "condition": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      },
-      "message": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      },
-      "trailing_args": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": ",",
-            "named": false
-          },
-          {
-            "type": "expression",
-            "named": true
-          }
-        ]
-      }
-    },
+    "fields": {},
     "children": {
-      "multiple": false,
-      "required": false,
+      "multiple": true,
+      "required": true,
       "types": [
+        {
+          "type": "arguments",
+          "named": true
+        },
         {
           "type": "assert_statement",
           "named": true
@@ -408,6 +350,10 @@
           {
             "type": "assignment",
             "named": true
+          },
+          {
+            "type": "expression",
+            "named": true
           }
         ]
       },
@@ -421,6 +367,10 @@
           },
           {
             "type": "assignment",
+            "named": true
+          },
+          {
+            "type": "expression",
             "named": true
           }
         ]
@@ -437,6 +387,10 @@
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "special_variable",
             "named": true
           }
         ]
@@ -462,11 +416,34 @@
       "required": true,
       "types": [
         {
+          "type": "each",
+          "named": true
+        },
+        {
           "type": "expression",
           "named": true
         },
         {
           "type": "list_comprehension",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "echo_expression",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "arguments",
+          "named": true
+        },
+        {
+          "type": "expression",
           "named": true
         }
       ]
@@ -1019,6 +996,29 @@
     }
   },
   {
+    "type": "let_clause",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "each",
+          "named": true
+        },
+        {
+          "type": "list_comprehension",
+          "named": true
+        },
+        {
+          "type": "parenthesized_assignments",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "let_expression",
     "named": true,
     "fields": {
@@ -1081,6 +1081,10 @@
         },
         {
           "type": "if_clause",
+          "named": true
+        },
+        {
+          "type": "let_clause",
           "named": true
         }
       ]
@@ -1297,6 +1301,10 @@
         {
           "type": "assignment",
           "named": true
+        },
+        {
+          "type": "expression",
+          "named": true
         }
       ]
     }
@@ -1355,6 +1363,7 @@
   {
     "type": "source_file",
     "named": true,
+    "root": true,
     "fields": {},
     "children": {
       "multiple": true,
@@ -1639,6 +1648,10 @@
     "named": false
   },
   {
+    "type": "&",
+    "named": false
+  },
+  {
     "type": "&&",
     "named": false
   },
@@ -1687,6 +1700,10 @@
     "named": false
   },
   {
+    "type": "<<",
+    "named": false
+  },
+  {
     "type": "<=",
     "named": false
   },
@@ -1704,6 +1721,10 @@
   },
   {
     "type": ">=",
+    "named": false
+  },
+  {
+    "type": ">>",
     "named": false
   },
   {
@@ -1732,7 +1753,8 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "decimal",
@@ -1740,6 +1762,10 @@
   },
   {
     "type": "each",
+    "named": false
+  },
+  {
+    "type": "echo",
     "named": false
   },
   {
@@ -1811,11 +1837,19 @@
     "named": false
   },
   {
+    "type": "|",
+    "named": false
+  },
+  {
     "type": "||",
     "named": false
   },
   {
     "type": "}",
+    "named": false
+  },
+  {
+    "type": "~",
     "named": false
   }
 ]

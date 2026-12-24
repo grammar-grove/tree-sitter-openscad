@@ -4,7 +4,7 @@
 ; Module declarations
 (module_declaration) @fold
 
-; Function declarations  
+; Function declarations
 (function_declaration) @fold
 
 ; Control flow blocks

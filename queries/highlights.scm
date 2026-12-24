@@ -23,6 +23,8 @@
  "module"
  "function"
  "let"
+ "assert"
+ "echo"
  "assign"
  "use"
  "each"
@@ -46,6 +48,11 @@
  "%"
  "^"
  "!"
+ "~"
+ "&"
+ "|"
+ "<<"
+ ">>"
  ":"
  ] @operator
 

@@ -16,9 +16,9 @@
  *
  */
 const listSeq = (rule, separator, trailing_separator = false) =>
-  trailing_separator ?
-    seq(rule, repeat(seq(separator, rule)), optional(separator)) :
-    seq(rule, repeat(seq(separator, rule)));
+  trailing_separator
+    ? seq(rule, repeat(seq(separator, rule)), optional(separator))
+    : seq(rule, repeat(seq(separator, rule)));
 
 /**
  * Creates a rule to match one or more of the rules separated by a comma
@@ -32,7 +32,7 @@ const listSeq = (rule, separator, trailing_separator = false) =>
  */
 function commaSep1(rule, trailing_separator = false) {
   // return seq(rule, repeat(seq(',', rule)))
-  return listSeq(rule, ',', trailing_separator);
+  return listSeq(rule, ",", trailing_separator);
 }
 
 /**
@@ -77,7 +77,7 @@ function opt_grouping(grouping, rule) {
  * @return {SeqRule}
  */
 function parens(rule) {
-  return seq('(', rule, ')');
+  return seq("(", rule, ")");
 }
 
 /**
@@ -88,7 +88,7 @@ function parens(rule) {
  * @return {SeqRule}
  */
 function brackets(rule) {
-  return seq('[', rule, ']');
+  return seq("[", rule, "]");
 }
 
 /**
@@ -99,7 +99,7 @@ function brackets(rule) {
  * @return {SeqRule}
  */
 function curlies(rule) {
-  return seq('{', rule, '}');
+  return seq("{", rule, "}");
 }
 
 /**
@@ -113,7 +113,7 @@ function curlies(rule) {
  * @return {SeqRule}
  */
 function bodied_block(keyword, effect, block) {
-  return seq(keyword, effect, field('body', block));
+  return seq(keyword, effect, field("body", block));
 }
 
 /**
@@ -126,272 +126,227 @@ function bodied_block(keyword, effect, block) {
  * @return {SeqRule}
  */
 function binary_operator(operator, rule) {
-  return seq(field('left', rule), operator, field('right', rule));
+  return seq(field("left", rule), operator, field("right", rule));
 }
 
 module.exports = grammar({
-  name: 'openscad',
+  name: "openscad",
 
-  extras: $ => [
+  extras: ($) => [
     $.comment,
-    /\s/,
+    // OpenSCAD also treats U+00A0 (no-break space) and U+FEFF as whitespace.
+    /[\s\u00A0\uFEFF]/,
   ],
 
-  supertypes: $ => [
-    $.literal,
-    $.expression,
-    $.number,
-  ],
+  supertypes: ($) => [$.literal, $.expression, $.number],
 
-  word: $ => $.identifier,
+  word: ($) => $.identifier,
 
   rules: {
-    source_file: $ => repeat(choice($.use_statement, $._item)),
+    source_file: ($) => repeat(choice($.use_statement, $._item)),
 
-    _item: $ => choice(
-      seq($.assignment, ';'),
-      $._statement,
-      $.module_declaration,
-      $.function_declaration,
-    ),
+    _item: ($) => choice(seq($.assignment, ";"), $._statement, $.module_declaration, $.function_declaration),
 
     // modules
-    module_declaration: $ => seq(
-      'module',
-      field('name', $.identifier),
-      field('parameters', $.parameters_declaration),
-      field('body', $._statement),
-    ),
-    parameters_declaration: $ => parens(seq(commaSep($._parameter_declaration), optional(','))),
+    module_declaration: ($) =>
+      seq(
+        "module",
+        field("name", $.identifier),
+        field("parameters", $.parameters_declaration),
+        field("body", $._statement),
+      ),
+    parameters_declaration: ($) => parens(seq(commaSep($._parameter_declaration), optional(","))),
     // TODO: segment assigment so that parameters can have the LHS highlighted as @parameter
     // and the RHS as either @variable or @constant
-    _parameter_declaration: $ => choice(alias($._variable_name, $.parameter), $.assignment),
+    _parameter_declaration: ($) => choice(alias($._variable_name, $.parameter), $.assignment),
 
     // function declarations are slightly different from $.function, which is for
     // function literals
-    function_declaration: $ => seq(
-      'function',
-      field('name', $.identifier),
-      field('parameters', $.parameters_declaration),
-      '=', $.expression,
-    ),
+    function_declaration: ($) =>
+      seq("function", field("name", $.identifier), field("parameters", $.parameters_declaration), "=", $.expression),
 
     // statements are language constructs that can create objects
-    _statement: $ => choice(
-      $.for_block,
-      $.intersection_for_block,
-      $.if_block,
-      $.let_block,
-      $.assign_block,
-      $.union_block,
-      $.modifier_chain,
-      $.transform_chain,
-      $.include_statement,
-      $.assert_statement,
-      ';',
-    ),
+    _statement: ($) =>
+      choice(
+        $.for_block,
+        $.intersection_for_block,
+        $.if_block,
+        $.let_block,
+        $.assign_block,
+        $.union_block,
+        $.modifier_chain,
+        $.transform_chain,
+        $.include_statement,
+        $.assert_statement,
+        ";",
+      ),
 
     // use/include statements
     // These are called statements, but use statements aren't included in
     // $._statement because they can't be used in all the same places as other
     // statements
-    include_statement: $ => seq('include', $.include_path),
-    use_statement: $ => seq('use', $.include_path),
-    include_path: _ => /<[^>]*>/,
-    assignment: $ => seq(
-      field('left', $._variable_name),
-      '=',
-      field('right', $.expression),
-    ),
-    union_block: $ => curlies(repeat($._item)),
+    include_statement: ($) => seq("include", $.include_path),
+    use_statement: ($) => seq("use", $.include_path),
+    include_path: (_) => /<[^>]*>/,
+    assignment: ($) => seq(field("left", $._variable_name), "=", field("right", $.expression)),
+    union_block: ($) => curlies(repeat($._item)),
 
     // control-flow blocks
-    for_block: $ => bodied_block(
-      'for',
-      $.parenthesized_assignments,
-      $._statement,
-    ),
-    intersection_for_block: $ => bodied_block(
-      'intersection_for',
-      $.parenthesized_assignments,
-      $._statement,
-    ),
-    let_block: $ => bodied_block(
-      'let',
-      $.parenthesized_assignments,
-      $._statement,
-    ),
-    assign_block: $ => bodied_block(
-      'assign',
-      $.parenthesized_assignments,
-      $._statement,
-    ),
-    if_block: $ => prec.right(seq(
-      'if',
-      field('condition', $.parenthesized_expression),
-      field('consequence', $._statement),
-      optional(field('alternative', seq('else', $._statement))),
-    )),
+    for_block: ($) => bodied_block("for", $.parenthesized_assignments, $._statement),
+    intersection_for_block: ($) => bodied_block("intersection_for", $.parenthesized_assignments, $._statement),
+    let_block: ($) => bodied_block("let", $.parenthesized_assignments, $._statement),
+    assign_block: ($) => bodied_block("assign", $.parenthesized_assignments, $._statement),
+    if_block: ($) =>
+      prec.right(
+        seq(
+          "if",
+          field("condition", $.parenthesized_expression),
+          field("consequence", $._statement),
+          optional(field("alternative", seq("else", $._statement))),
+        ),
+      ),
 
     // function calls
-    modifier_chain: $ => seq($.modifier, $._statement),
-    modifier: _ => choice('*', '!', '#', '%'),
-    transform_chain: $ => seq($.module_call, $._statement),
-    module_call: $ => seq(
-      field('name', $.identifier),
-      field('arguments', $.arguments),
-    ),
-    arguments: $ => parens(commaSep(choice($.expression, $.assignment), true)),
+    modifier_chain: ($) => seq($.modifier, $._statement),
+    modifier: (_) => choice("*", "!", "#", "%"),
+    transform_chain: ($) => seq($.module_call, $._statement),
+    module_call: ($) => seq(field("name", $.identifier), field("arguments", $.arguments)),
+    arguments: ($) => parens(optional($._argument_list)),
 
-    parenthesized_assignments: $ => parens(commaSep($.assignment)),
-    parenthesized_expression: $ => parens($.expression),
-    condition_update_clause: $ => parens(seq(
-      field('initializer', commaSep($.assignment)), ';',
-      field('condition', $.expression), ';',
-      field('update', commaSep($.assignment)),
-    )),
+    // OpenSCAD takes any argument list here; positional values are valid syntax.
+    parenthesized_assignments: ($) => parens(optional($._argument_list)),
+    _argument_list: ($) => commaSep1(choice($.assignment, $.expression), true),
+    parenthesized_expression: ($) => parens($.expression),
+    condition_update_clause: ($) =>
+      parens(
+        seq(
+          field("initializer", optional($._argument_list)),
+          ";",
+          field("condition", $.expression),
+          ";",
+          field("update", optional($._argument_list)),
+        ),
+      ),
 
     // expressions are syntax trees that result in values (not objects)
-    expression: $ => choice(
-      $.parenthesized_expression,
-      $.unary_expression,
-      $.binary_expression,
-      $.ternary_expression,
-      $.let_expression,
-      $.function_call,
-      $.index_expression,
-      $.dot_index_expression,
-      $.assert_expression,
-      $.literal,
-      $._variable_name,
-    ),
-    let_expression: $ => bodied_block('let', $.parenthesized_assignments, $.expression),
+    expression: ($) =>
+      choice(
+        $.parenthesized_expression,
+        $.unary_expression,
+        $.binary_expression,
+        $.ternary_expression,
+        $.let_expression,
+        $.function_call,
+        $.index_expression,
+        $.dot_index_expression,
+        $.assert_expression,
+        $.echo_expression,
+        $.literal,
+        $._variable_name,
+      ),
+    let_expression: ($) => prec.right(bodied_block("let", $.parenthesized_assignments, $.expression)),
 
     // atoms that create immediate values
-    literal: $ => choice(
-      $.string,
-      $.number,
-      $.boolean,
-      $.undef,
-      $.function,
-      $.range,
-      $.list,
-    ),
+    literal: ($) => choice($.string, $.number, $.boolean, $.undef, $.function, $.range, $.list),
 
     // compound atoms that are still literals
-    function: $ => seq(
-      'function',
-      field('parameters', $.parameters_declaration),
-      field('body', $.expression),
-    ),
-    range: $ => brackets(seq(
-      field('start', $.expression),
-      optional(seq(':', field('increment', $.expression))),
-      ':', field('end', $.expression),
-    )),
-
-    list: $ => brackets(seq(commaSep($._list_cell, true))),
-    _list_cell: $ => choice($.expression, $.each, $.list_comprehension),
-    _comprehension_cell: $ => choice(
-      $.expression,
-      opt_grouping(parens, $.each),
-      opt_grouping(parens, $.list_comprehension),
-    ),
-    each: $ => seq('each', choice($.expression, $.list_comprehension)),
-
-    list_comprehension: $ => seq(
-      choice($.for_clause, $.if_clause),
-    ),
-    for_clause: $ => seq('for',
-      choice($.parenthesized_assignments, $.condition_update_clause),
-      $._comprehension_cell,
-    ),
-    if_clause: $ => prec.right(seq(
-      'if',
-      field('condition', $.parenthesized_expression),
-      field('consequence', $._comprehension_cell),
-      optional(
-        seq('else', field('alternative', $._comprehension_cell)),
+    function: ($) => seq("function", field("parameters", $.parameters_declaration), field("body", $.expression)),
+    range: ($) =>
+      brackets(
+        seq(
+          field("start", $.expression),
+          optional(seq(":", field("increment", $.expression))),
+          ":",
+          field("end", $.expression),
+        ),
       ),
-    )),
+
+    list: ($) => brackets(seq(commaSep($._comprehension_cell, true))),
+    _comprehension_cell: ($) =>
+      choice($.expression, opt_grouping(parens, $.each), opt_grouping(parens, $.list_comprehension)),
+    each: ($) => seq("each", $._comprehension_cell),
+
+    list_comprehension: ($) => seq(choice($.for_clause, $.if_clause, $.let_clause)),
+    // A `let` followed by a plain expression is a `let_expression`, so this one
+    // only takes another comprehension element.
+    let_clause: ($) =>
+      seq(
+        "let",
+        $.parenthesized_assignments,
+        choice(opt_grouping(parens, $.each), opt_grouping(parens, $.list_comprehension)),
+      ),
+    for_clause: ($) =>
+      seq("for", choice($.parenthesized_assignments, $.condition_update_clause), $._comprehension_cell),
+    if_clause: ($) =>
+      prec.right(
+        seq(
+          "if",
+          field("condition", $.parenthesized_expression),
+          field("consequence", $._comprehension_cell),
+          optional(seq("else", field("alternative", $._comprehension_cell))),
+        ),
+      ),
 
     // operations on expressions
-    function_call: $ => prec(10,
-      seq(
-        field('function', $.expression),
-        field('arguments', $.arguments),
-      )),
-    index_expression: $ => prec(10, seq(
-      field('value', $.expression),
-      brackets(field('index', $.expression)),
-    )),
-    dot_index_expression: $ => prec(10, seq(
-      field('value', $.expression), '.',
-      field('index', $.identifier),
-    )),
-    unary_expression: $ => choice(
-      prec(9, seq('!', $.expression)),
-      prec.left(6, seq('-', $.expression)),
-      prec.left(6, seq('+', $.expression)),
-    ),
-    binary_expression: $ => choice(
-      prec.left(2, binary_operator('||', $.expression)),
-      prec.left(3, binary_operator('&&', $.expression)),
-      prec.left(4, binary_operator('==', $.expression)),
-      prec.left(4, binary_operator('!=', $.expression)),
-      prec.left(5, binary_operator('<', $.expression)),
-      prec.left(5, binary_operator('>', $.expression)),
-      prec.left(5, binary_operator('<=', $.expression)),
-      prec.left(5, binary_operator('>=', $.expression)),
-      prec.left(6, binary_operator('+', $.expression)),
-      prec.left(6, binary_operator('-', $.expression)),
-      prec.left(7, binary_operator('*', $.expression)),
-      prec.left(7, binary_operator('/', $.expression)),
-      prec.left(7, binary_operator('%', $.expression)),
-      prec.left(8, binary_operator('^', $.expression)),
-    ),
-    ternary_expression: $ => prec.right(1, seq(
-      field('condition', $.expression), '?',
-      field('consequence', $.expression), ':',
-      field('alternative', $.expression),
-    )),
+    function_call: ($) => prec(13, seq(field("function", $.expression), field("arguments", $.arguments))),
+    index_expression: ($) => prec(13, seq(field("value", $.expression), brackets(field("index", $.expression)))),
+    dot_index_expression: ($) => prec(13, seq(field("value", $.expression), ".", field("index", $._variable_name))),
+    unary_expression: ($) => prec(11, seq(choice("!", "-", "+", "~"), $.expression)),
+    binary_expression: ($) =>
+      choice(
+        prec.left(2, binary_operator("||", $.expression)),
+        prec.left(3, binary_operator("&&", $.expression)),
+        prec.left(4, binary_operator("==", $.expression)),
+        prec.left(4, binary_operator("!=", $.expression)),
+        prec.left(5, binary_operator("<", $.expression)),
+        prec.left(5, binary_operator(">", $.expression)),
+        prec.left(5, binary_operator("<=", $.expression)),
+        prec.left(5, binary_operator(">=", $.expression)),
+        prec.left(6, binary_operator("|", $.expression)),
+        prec.left(7, binary_operator("&", $.expression)),
+        prec.left(8, binary_operator("<<", $.expression)),
+        prec.left(8, binary_operator(">>", $.expression)),
+        prec.left(9, binary_operator("+", $.expression)),
+        prec.left(9, binary_operator("-", $.expression)),
+        prec.left(10, binary_operator("*", $.expression)),
+        prec.left(10, binary_operator("/", $.expression)),
+        prec.left(10, binary_operator("%", $.expression)),
+        prec.right(12, binary_operator("^", $.expression)),
+      ),
+    ternary_expression: ($) =>
+      prec.right(
+        1,
+        seq(
+          field("condition", $.expression),
+          "?",
+          field("consequence", $.expression),
+          ":",
+          field("alternative", $.expression),
+        ),
+      ),
 
-    // Asserts are unusual in that they can be inserted into both statements and
-    // expressions. We want to treat these two cases differently: assertions in
-    // the middle of a statement can only be followed by a statement, and the
-    // same applies to expressions. So, this creates two parsers for the two
-    // distinct conditions, but uses a shared parser for the text of the assert
-    // clause itself.
-    _assert_clause: $ => seq('assert', parens(
-      optional(seq(field('condition', $.expression),
-        optional(seq(',', field('message', $.expression),
-          optional(seq(',', field('trailing_args', commaSep1($.expression)))),
-        )),
-      )),
-    )),
-    assert_statement: $ => seq($._assert_clause, $._statement),
-    assert_expression: $ => seq($._assert_clause, $.expression),
+    // `assert` is both a statement, followed by a statement, and an expression,
+    // followed by an optional expression. `echo` is an expression in the same
+    // form; as a statement it parses as a module call.
+    _assert_clause: ($) => seq("assert", $.arguments),
+    assert_statement: ($) => seq($._assert_clause, $._statement),
+    assert_expression: ($) => prec.right(seq($._assert_clause, optional($.expression))),
+    echo_expression: ($) => prec.right(seq("echo", $.arguments, optional($.expression))),
 
     // valid names for variables, functions, and modules
-    identifier: _ => /[a-zA-Z_]\w*/,
-    special_variable: $ => seq('$', $.identifier),
-    _variable_name: $ => choice($.identifier, $.special_variable),
+    identifier: (_) => /[\p{XID_Start}_]\p{XID_Continue}*/,
+    special_variable: ($) => seq("$", $.identifier),
+    _variable_name: ($) => choice($.identifier, $.special_variable),
 
-    string: _ => token(seq('"', repeat(choice(/[^"]/, '\\"')), '"')),
-    number: $ => choice($.decimal, $.float),
-    decimal: _ => token(/-?\d+/),
-    float: _ => token(/-?(\d+(\.\d+)?|\.\d+)(e-?\d+)?/),
-    boolean: _ => choice('true', 'false'),
-    undef: _ => 'undef',
+    string: (_) => token(seq('"', repeat(choice(/[^"\\]/, /\\(.|\r|\n)/)), '"')),
+    number: ($) => choice($.decimal, $.float),
+    decimal: (_) => token(/-?(\d+|0x[0-9a-fA-F]+)/),
+    float: (_) => token(/-?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/),
+    boolean: (_) => choice("true", "false"),
+    undef: (_) => "undef",
 
-    // http://stackoverflow.com/questions/13014947/regex-to-match-a-c-style-multiline-comment/36328890#36328890
-    comment: _ => token(choice(
-      seq('//', /(\\(.|\r?\n)|[^\\\n])*/),
-      seq(
-        '/*',
-        /[^*]*\*+([^/*][^*]*\*+)*/,
-        '/',
-      ),
-    )),
+    // A block comment ends at the first `*/`: its body is any run of non-`*`
+    // characters and of `*` runs not followed by `/`.
+    comment: (_) => token(choice(seq("//", /[^\n]*/), seq("/*", repeat(choice(/[^*]/, /\*+[^*/]/)), /\*+\//))),
   },
 });
