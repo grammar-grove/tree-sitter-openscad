@@ -372,3 +372,31 @@ echo(assert(true) assert(false) true);
             (arguments
               (boolean))
             (boolean)))))))
+
+================================================================================
+Exponent binds tighter than a sign
+================================================================================
+low = -3 ^ 2;
+half = 2 ^ -1;
+off = !on ^ 2;
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (unary_expression
+      (binary_expression
+        (decimal)
+        (decimal))))
+  (assignment
+    (identifier)
+    (binary_expression
+      (decimal)
+      (unary_expression
+        (decimal))))
+  (assignment
+    (identifier)
+    (unary_expression
+      (binary_expression
+        (identifier)
+        (decimal)))))

@@ -14,7 +14,8 @@ comprehension = [for (x = 0; x < 5; x = x + 2) 12];
 (source_file
   (assignment
     (identifier)
-    (float))
+    (unary_expression
+      (float)))
   (assignment
     (identifier)
     (string))
@@ -44,7 +45,8 @@ comprehension = [for (x = 0; x < 5; x = x + 2) 12];
     (range
       (decimal)
       (identifier)
-      (decimal)))
+      (unary_expression
+        (decimal))))
   (assignment
     (identifier)
     (function
@@ -308,16 +310,19 @@ negative_int = -6;
     (decimal))
   (assignment
     (identifier)
-    (float))
+    (unary_expression
+      (float)))
   (assignment
     (identifier)
     (float))
   (assignment
     (identifier)
-    (float))
+    (unary_expression
+      (float)))
   (assignment
     (identifier)
-    (decimal)))
+    (unary_expression
+      (decimal))))
 
 ================================================================================
 Each Expansion

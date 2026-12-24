@@ -291,6 +291,7 @@ module.exports = grammar({
     function_call: ($) => prec(13, seq(field("function", $.expression), field("arguments", $.arguments))),
     index_expression: ($) => prec(13, seq(field("value", $.expression), brackets(field("index", $.expression)))),
     dot_index_expression: ($) => prec(13, seq(field("value", $.expression), ".", field("index", $._variable_name))),
+    // Below `^`: `-2^2` is `-(2^2)`. A sign is always this operator, never part of a number.
     unary_expression: ($) => prec(11, seq(choice("!", "-", "+", "~"), $.expression)),
     binary_expression: ($) =>
       choice(
@@ -340,8 +341,8 @@ module.exports = grammar({
 
     string: (_) => token(seq('"', repeat(choice(/[^"\\]/, /\\(.|\r|\n)/)), '"')),
     number: ($) => choice($.decimal, $.float),
-    decimal: (_) => token(/-?(\d+|0x[0-9a-fA-F]+)/),
-    float: (_) => token(/-?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/),
+    decimal: (_) => token(/\d+|0x[0-9a-fA-F]+/),
+    float: (_) => token(/(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?/),
     boolean: (_) => choice("true", "false"),
     undef: (_) => "undef",
 

@@ -2075,14 +2075,14 @@
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "-?(\\d+|0x[0-9a-fA-F]+)"
+        "value": "\\d+|0x[0-9a-fA-F]+"
       }
     },
     "float": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "-?(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?"
+        "value": "(\\d+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?"
       }
     },
     "boolean": {
