@@ -167,8 +167,8 @@ module my_cylinder() {
     (comment)
     (binary_expression
       (identifier)
-      (decimal)))
-  (comment)
+      (decimal))
+    (comment))
   (module_declaration
     (identifier)
     (parameters_declaration)

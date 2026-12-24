@@ -18,8 +18,8 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-A name that starts with digits followed by `e` or `x` (`2exit`, `3x_scale`) is read as a number and a name, so it is an
-error.
+A file saved as Latin-1 whose no-break spaces are the single byte `0xA0`, which OpenSCAD accepts, is an error:
+Tree-sitter reads UTF-8, where that byte is not a character.
 
 ## Develop
 

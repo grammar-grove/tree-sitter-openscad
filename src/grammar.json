@@ -193,6 +193,10 @@
         {
           "type": "SYMBOL",
           "name": "expression"
+        },
+        {
+          "type": "STRING",
+          "value": ";"
         }
       ]
     },
@@ -1997,8 +2001,36 @@
       }
     },
     "identifier": {
-      "type": "PATTERN",
-      "value": "([\\p{XID_Start}_]|\\d+[_a-df-wyzA-DF-WYZ])\\p{XID_Continue}*"
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "[\\p{XID_Start}_]\\p{XID_Continue}*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\d+[_a-df-wyzA-DF-WYZ]\\p{XID_Continue}*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\d+[eE](\\d*[_a-zA-Z]\\p{XID_Continue}*)?"
+          },
+          {
+            "type": "PATTERN",
+            "value": "0x([0-9a-fA-F]*[_g-zG-Z]\\p{XID_Continue}*)?"
+          },
+          {
+            "type": "PATTERN",
+            "value": "0X\\p{XID_Continue}*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "([1-9]\\d*|0\\d+)[xX]\\p{XID_Continue}*"
+          }
+        ]
+      }
     },
     "special_variable": {
       "type": "SEQ",

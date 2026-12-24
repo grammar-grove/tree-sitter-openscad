@@ -163,7 +163,14 @@ module.exports = grammar({
     // function declarations are slightly different from $.function, which is for
     // function literals
     function_declaration: ($) =>
-      seq("function", field("name", $.identifier), field("parameters", $.parameters_declaration), "=", $.expression),
+      seq(
+        "function",
+        field("name", $.identifier),
+        field("parameters", $.parameters_declaration),
+        "=",
+        $.expression,
+        ";",
+      ),
 
     // statements are language constructs that can create objects
     _statement: ($) =>
@@ -335,8 +342,19 @@ module.exports = grammar({
     echo_expression: ($) => prec.right(seq("echo", $.arguments, optional($.expression))),
 
     // valid names for variables, functions, and modules
-    // A name may start with digits (`8bit_font`), but not with one that reads as `1e5` or `0x1F`. ~keep
-    identifier: (_) => /([\p{XID_Start}_]|\d+[_a-df-wyzA-DF-WYZ])\p{XID_Continue}*/,
+    // As in OpenSCAD's lexer, a name may start with digits (`8bit_font`, `2e`, `3x_scale`) wherever it reads as more
+    // than the number `1e5` or `0x1F`. ~keep
+    identifier: (_) =>
+      token(
+        choice(
+          /[\p{XID_Start}_]\p{XID_Continue}*/,
+          /\d+[_a-df-wyzA-DF-WYZ]\p{XID_Continue}*/,
+          /\d+[eE](\d*[_a-zA-Z]\p{XID_Continue}*)?/,
+          /0x([0-9a-fA-F]*[_g-zG-Z]\p{XID_Continue}*)?/,
+          /0X\p{XID_Continue}*/,
+          /([1-9]\d*|0\d+)[xX]\p{XID_Continue}*/,
+        ),
+      ),
     special_variable: ($) => seq("$", $.identifier),
     _variable_name: ($) => choice($.identifier, $.special_variable),
 

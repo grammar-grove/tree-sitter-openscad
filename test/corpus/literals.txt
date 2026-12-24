@@ -433,3 +433,28 @@ n = [1e5, 0x1F, 2E-3];
       (float)
       (decimal)
       (float))))
+
+===
+Names that begin like an exponent or a hex number
+===
+
+a = 2e;
+b = 3x_scale + 1x1;
+c = 1e5 + 0x1F;
+
+---
+
+(source_file
+  (assignment
+    (identifier)
+    (identifier))
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (assignment
+    (identifier)
+    (binary_expression
+      (float)
+      (decimal))))
