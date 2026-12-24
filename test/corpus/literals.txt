@@ -411,3 +411,25 @@ each_if = [each if (len(a) < 5) 10 else 15, each if (len(str_list) < 5) true];
                     (identifier)))
                 (decimal)))
             (boolean)))))))
+
+===
+Names that start with digits
+===
+
+thisFont = 8bit_font();
+n = [1e5, 0x1F, 2E-3];
+
+---
+
+(source_file
+  (assignment
+    left: (identifier)
+    right: (function_call
+      function: (identifier)
+      arguments: (arguments)))
+  (assignment
+    left: (identifier)
+    right: (list
+      (float)
+      (decimal)
+      (float))))

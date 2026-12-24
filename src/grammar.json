@@ -1998,7 +1998,7 @@
     },
     "identifier": {
       "type": "PATTERN",
-      "value": "[\\p{XID_Start}_]\\p{XID_Continue}*"
+      "value": "([\\p{XID_Start}_]|\\d+[_a-df-wyzA-DF-WYZ])\\p{XID_Continue}*"
     },
     "special_variable": {
       "type": "SEQ",

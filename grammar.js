@@ -335,7 +335,8 @@ module.exports = grammar({
     echo_expression: ($) => prec.right(seq("echo", $.arguments, optional($.expression))),
 
     // valid names for variables, functions, and modules
-    identifier: (_) => /[\p{XID_Start}_]\p{XID_Continue}*/,
+    // A name may start with digits (`8bit_font`), but not with one that reads as `1e5` or `0x1F`. ~keep
+    identifier: (_) => /([\p{XID_Start}_]|\d+[_a-df-wyzA-DF-WYZ])\p{XID_Continue}*/,
     special_variable: ($) => seq("$", $.identifier),
     _variable_name: ($) => choice($.identifier, $.special_variable),
 

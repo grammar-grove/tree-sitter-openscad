@@ -16,6 +16,11 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+A name that starts with digits followed by `e` or `x` (`2exit`, `3x_scale`) is read as a number and a name, so it is an
+error.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:
