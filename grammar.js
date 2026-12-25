@@ -192,8 +192,7 @@ module.exports = grammar({
     include_statement: ($) => seq("include", $.include_path),
     use_statement: ($) => seq("use", $.include_path),
     include_path: (_) => /<[^>]*>/,
-    assignment: ($) =>
-      seq(field("left", choice($._variable_name, $._contextual_name)), "=", field("right", $.expression)),
+    assignment: ($) => seq(field("left", $._variable_name), "=", field("right", $.expression)),
     // `use` and `include` are directives only before `<`, and `assign` is not a keyword to OpenSCAD.
     _contextual_name: ($) => alias(choice("use", "include", "assign"), $.identifier),
     union_block: ($) => curlies(repeat($._item)),
@@ -217,7 +216,12 @@ module.exports = grammar({
     modifier_chain: ($) => seq($.modifier, $._statement),
     modifier: (_) => choice("*", "!", "#", "%"),
     transform_chain: ($) => seq($.module_call, $._statement),
-    module_call: ($) => seq(field("name", $.identifier), field("arguments", $.arguments)),
+    // `assign(...)` is left to `assign_block`.
+    module_call: ($) =>
+      seq(
+        field("name", choice($.identifier, alias(choice("use", "include"), $.identifier))),
+        field("arguments", $.arguments),
+      ),
     arguments: ($) => parens(optional($._argument_list)),
 
     // OpenSCAD takes any argument list here; positional values are valid syntax.
@@ -356,7 +360,7 @@ module.exports = grammar({
         ),
       ),
     special_variable: ($) => seq("$", $.identifier),
-    _variable_name: ($) => choice($.identifier, $.special_variable),
+    _variable_name: ($) => choice($.identifier, $._contextual_name, $.special_variable),
 
     string: (_) => token(seq('"', repeat(choice(/[^"\\]/, /\\(.|\r|\n)/)), '"')),
     number: ($) => choice($.decimal, $.float),

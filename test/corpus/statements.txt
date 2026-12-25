@@ -320,3 +320,43 @@ assign = include;
   (assignment
     left: (identifier)
     right: (identifier)))
+
+================================================================================
+use and include as module calls and parameter names
+================================================================================
+
+module m(use, include) include(use);
+
+use(1);
+x = f(use + 1, include, assign);
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    name: (identifier)
+    parameters: (parameters_declaration
+      (parameter
+        (identifier))
+      (parameter
+        (identifier)))
+    body: (transform_chain
+      (module_call
+        name: (identifier)
+        arguments: (arguments
+          (identifier)))))
+  (transform_chain
+    (module_call
+      name: (identifier)
+      arguments: (arguments
+        (decimal))))
+  (assignment
+    left: (identifier)
+    right: (function_call
+      function: (identifier)
+      arguments: (arguments
+        (binary_expression
+          left: (identifier)
+          right: (decimal))
+        (identifier)
+        (identifier)))))
