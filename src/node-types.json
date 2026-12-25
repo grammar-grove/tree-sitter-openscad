@@ -1181,7 +1181,7 @@
     "named": true,
     "fields": {
       "body": {
-        "multiple": false,
+        "multiple": true,
         "required": true,
         "types": [
           {
@@ -1197,7 +1197,15 @@
             "named": true
           },
           {
+            "type": "assignment",
+            "named": true
+          },
+          {
             "type": "for_block",
+            "named": true
+          },
+          {
+            "type": "function_declaration",
             "named": true
           },
           {
@@ -1221,11 +1229,19 @@
             "named": true
           },
           {
+            "type": "module_declaration",
+            "named": true
+          },
+          {
             "type": "transform_chain",
             "named": true
           },
           {
             "type": "union_block",
+            "named": true
+          },
+          {
+            "type": "use_statement",
             "named": true
           }
         ]
@@ -1607,6 +1623,10 @@
         },
         {
           "type": "union_block",
+          "named": true
+        },
+        {
+          "type": "use_statement",
           "named": true
         }
       ]

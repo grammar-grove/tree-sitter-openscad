@@ -143,18 +143,15 @@ module.exports = grammar({
   word: ($) => $.identifier,
 
   rules: {
-    source_file: ($) => repeat(choice($.use_statement, $._item)),
+    source_file: ($) => repeat($._item),
 
-    _item: ($) => choice(seq($.assignment, ";"), $._statement, $.module_declaration, $.function_declaration),
+    // OpenSCAD's lexer reads `use <...>` wherever it stands, so it is accepted in a block too.
+    _item: ($) =>
+      choice($.use_statement, seq($.assignment, ";"), $._statement, $.module_declaration, $.function_declaration),
 
     // modules
     module_declaration: ($) =>
-      seq(
-        "module",
-        field("name", $.identifier),
-        field("parameters", $.parameters_declaration),
-        field("body", $._statement),
-      ),
+      seq("module", field("name", $.identifier), field("parameters", $.parameters_declaration), field("body", $._item)),
     parameters_declaration: ($) => parens(seq(commaSep($._parameter_declaration), optional(","))),
     // TODO: segment assigment so that parameters can have the LHS highlighted as @parameter
     // and the RHS as either @variable or @constant
@@ -195,7 +192,10 @@ module.exports = grammar({
     include_statement: ($) => seq("include", $.include_path),
     use_statement: ($) => seq("use", $.include_path),
     include_path: (_) => /<[^>]*>/,
-    assignment: ($) => seq(field("left", $._variable_name), "=", field("right", $.expression)),
+    assignment: ($) =>
+      seq(field("left", choice($._variable_name, $._contextual_name)), "=", field("right", $.expression)),
+    // `use` and `include` are directives only before `<`, and `assign` is not a keyword to OpenSCAD.
+    _contextual_name: ($) => alias(choice("use", "include", "assign"), $.identifier),
     union_block: ($) => curlies(repeat($._item)),
 
     // control-flow blocks

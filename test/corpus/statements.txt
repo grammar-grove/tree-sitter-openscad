@@ -275,3 +275,48 @@ for (y = [3:5])
         (module_call
           (identifier)
           (arguments))))))
+
+================================================================================
+use in a block and as a module body
+================================================================================
+
+module m() { use <a.scad> }
+
+module n() x = 1;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (module_declaration
+    name: (identifier)
+    parameters: (parameters_declaration)
+    body: (union_block
+      (use_statement
+        (include_path))))
+  (module_declaration
+    name: (identifier)
+    parameters: (parameters_declaration)
+    body: (assignment
+      left: (identifier)
+      right: (decimal))))
+
+================================================================================
+use, include and assign as variable names
+================================================================================
+
+use = 1;
+include = use;
+assign = include;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    left: (identifier)
+    right: (decimal))
+  (assignment
+    left: (identifier)
+    right: (identifier))
+  (assignment
+    left: (identifier)
+    right: (identifier)))
